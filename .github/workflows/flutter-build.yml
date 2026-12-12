@@ -226,6 +226,13 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      - name: Provide unzip for flutter-action
+        # the windows-2022 image no longer has unzip on the bash PATH; flutter-action's setup.sh needs it
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null 2>&1; then choco install unzip -y --no-progress; fi
+          command -v unzip || { echo "C:\ProgramData\chocolatey\bin" >> "$GITHUB_PATH"; }
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
